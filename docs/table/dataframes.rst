@@ -1,5 +1,3 @@
-.. doctest-skip-all
-
 .. _df_narwhals:
 
 Interfacing with DataFrames
@@ -41,22 +39,24 @@ Basic Multi-Backend Example
 
 Create a table and convert to different DataFrame backends::
 
+.. doctest-requires:: pandas, polars, narwhals
+
     >>> from astropy.table import Table
     >>> t = Table()
     >>> t['a'] = [1, 2, 3, 4]
     >>> t['b'] = ['a', 'b', 'c', 'd']
-
-    # Convert to pandas DataFrame
+    >>> # Convert to pandas DataFrame
     >>> df_pandas = t.to_df("pandas")
     >>> type(df_pandas)
     <class 'pandas.core.frame.DataFrame'>
-
-    # Convert to polars DataFrame
+    >>> # Convert to polars DataFrame
     >>> df_polars = t.to_df("polars")
     >>> type(df_polars)
     <class 'polars.dataframe.frame.DataFrame'>
 
 Create a table from any supported DataFrame::
+
+.. doctest-requires:: pandas, polars, narwhals
 
     >>> t2 = Table.from_df(df_pandas)  # From pandas
     >>> t3 = Table.from_df(df_polars)  # From polars
@@ -99,6 +99,8 @@ To demonstrate, we can create a minimal table::
 
 Convert to a pandas DataFrame using the pandas-specific method::
 
+.. doctest-requires:: pandas
+
     >>> df = t.to_pandas()
     >>> df
        a  b
@@ -110,6 +112,8 @@ Convert to a pandas DataFrame using the pandas-specific method::
     <class 'pandas.core.frame.DataFrame'>
 
 Create a table from a pandas DataFrame::
+
+.. doctest-requires:: pandas
 
     >>> t2 = Table.from_pandas(df)
     >>> t2
@@ -129,17 +133,17 @@ Pandas Index Support
 
 The pandas-specific methods provide full support for DataFrame indexing, which is a unique pandas feature::
 
+.. doctest-requires:: pandas
+
     >>> from astropy.time import Time
     >>> tm = Time([1998, 2002], format="jyear")
     >>> x = [1, 2]
     >>> t = Table([tm, x], names=["tm", "x"])
-
-    # Use a column as the DataFrame index
+    >>> # Use a column as the DataFrame index
     >>> df = t.to_pandas(index="tm")
     >>> df.index.name
     'tm'
-
-    # Convert back including the index as a column
+    >>> # Convert back including the index as a column
     >>> t_back = Table.from_pandas(df, index=True)
     >>> t_back.colnames
     ['tm', 'x']
@@ -148,6 +152,8 @@ Pandas Excel Support
 --------------------
 
 Read an Excel file into a table by utilizing the pandas backend::
+
+.. doctest-skip::
 
     >>> t = Table.from_pandas(pandas.read_excel("myexceltable.xlsx"))
 
@@ -223,6 +229,8 @@ Create a table with masked and mixin columns::
 
 Convert using the pandas-specific method::
 
+.. doctest-requires:: pandas
+
     >>> df_pandas = t.to_pandas()
     >>> df_pandas
           a    b    c         tm  sc.ra  sc.dec    q
@@ -232,10 +240,14 @@ Convert using the pandas-specific method::
 
 Convert using the generic method to pandas::
 
+.. doctest-requires:: pandas, narwhals
+
     >>> df_generic = t.to_df("pandas")
     >>> # Results are identical to df_pandas
 
 Convert to polars using the generic method::
+
+.. doctest-requires:: polars, narwhals
 
     >>> df_polars = t.to_df("polars")
     >>> df_polars
@@ -251,6 +263,8 @@ Convert to polars using the generic method::
     └──────┴──────┴──────┴─────────────────────┴───────┴────────┴─────┘
 
 Convert back to tables::
+
+.. doctest-requires:: pandas, polars, narwhals
 
     >>> t_from_pandas = QTable.from_pandas(df_pandas)  # Using pandas-specific method
     >>> t_from_generic = QTable.from_df(df_pandas)     # Using generic method
